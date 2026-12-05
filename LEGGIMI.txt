@@ -1,0 +1,39 @@
+IL TUO NUOVO SITO — senza Adobe
+================================
+
+COSA C'È IN QUESTA CARTELLA
+  MODIFICA-IL-SITO.html  → apri questo (con Chrome o Edge) per cambiare testi, foto, video, ordine dei progetti
+  index.html             → il sito vero e proprio
+  contenuti.js           → tutti i tuoi testi e link (lo aggiorna l'editor quando premi "Salva")
+  images/                → le foto
+  video/                 → il video della home
+  app.js, style.css      → il "motore" e la grafica: non serve toccarli
+
+
+COME MODIFICARE IL SITO
+  1. Fai doppio clic su MODIFICA-IL-SITO.html (se si apre con Safari: tasto destro → Apri con → Google Chrome)
+  2. A sinistra modifichi, a destra vedi l'anteprima dal vivo
+  3. Premi "Salva modifiche" (o Cmd+S). La prima volta ti chiede di scegliere questa cartella: sceglila e clicca "Consenti"
+  4. Rimetti il sito online (vedi sotto)
+
+
+METTERE IL SITO ONLINE (gratis, con Netlify)
+  Prima volta:
+  1. Vai su https://app.netlify.com/drop e crea un account gratuito
+  2. Trascina QUESTA CARTELLA intera nella pagina → in pochi secondi il sito è online
+  3. Nel sito Netlify: "Domain management" → "Add a domain" → sofiavotinotinygrade.com
+     Netlify ti dice quali record DNS impostare dove hai comprato il dominio
+     (oppure ti fa cambiare i "nameserver"). Fatto questo, il dominio punta al nuovo sito.
+  4. Moduli contatti: in Netlify → "Forms" → attiva il rilevamento dei form e
+     le notifiche email, così i messaggi ti arrivano per posta.
+
+  Ogni volta che modifichi:
+  → Netlify → il tuo sito → "Deploys" → trascina di nuovo la cartella nel riquadro in basso.
+
+
+PRIMA DI CHIUDERE L'ABBONAMENTO ADOBE — IMPORTANTE
+  6 video sono ancora ospitati da Adobe e smetteranno di funzionare:
+  Life of the party, THE UNSCENE, MUFFA, UN ATTO DI AMORE URBANO, APNEA, PICCIRIDDA.
+  Caricali su Vimeo o YouTube, poi nell'editor apri ogni progetto (hanno il segnale ⚠)
+  e incolla il nuovo link nel campo "Link del video".
+  Foto e video della home sono già stati copiati qui e non dipendono più da Adobe.

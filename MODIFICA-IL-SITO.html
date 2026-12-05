@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Modifica il sito</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#f6f5f2; --panel:#fff; --fg:#161616; --muted:#6d6a64; --line:#e4e1da; --accent:#1f1f1f; --warn:#b5530b; --warn-bg:#fff4e8; --ok:#2f7a3d; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Inter, system-ui, sans-serif; font-size:14px; background:var(--bg); color:var(--fg); height:100vh; display:grid; grid-template-rows:auto 1fr; }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  .bar { display:flex; align-items:center; gap:12px; padding:10px 16px; background:var(--panel); border-bottom:1px solid var(--line); }
+  .bar h1 { font-size:15px; font-weight:600; margin:0; margin-right:auto; }
+  .status { color:var(--muted); font-size:13px; }
+  .status.dirty { color:var(--warn); }
+  .status.saved { color:var(--ok); }
+  .btn { border:1px solid var(--line); background:var(--panel); padding:8px 14px; border-radius:8px; cursor:pointer; font-weight:500; text-decoration:none; display:inline-flex; align-items:center; gap:6px; }
+  .btn:hover { border-color:#c9c5bc; }
+  .btn.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .btn.small { padding:5px 10px; font-size:12.5px; }
+  .btn.danger { color:#b3261e; }
+  .main { display:grid; grid-template-columns: minmax(380px, 460px) 1fr; min-height:0; }
+  .side { overflow:auto; border-right:1px solid var(--line); background:var(--panel); }
+  .tabs { display:flex; gap:2px; padding:10px 12px 0; position:sticky; top:0; background:var(--panel); border-bottom:1px solid var(--line); z-index:2; }
+  .tab { border:0; background:none; padding:9px 12px; cursor:pointer; color:var(--muted); border-bottom:2px solid transparent; font-weight:500; }
+  .tab.on { color:var(--fg); border-color:var(--fg); }
+  .pane { padding:18px 18px 60px; display:none; }
+  .pane.on { display:block; }
+  .field { display:grid; gap:6px; margin-bottom:14px; }
+  .field > span { font-size:12.5px; font-weight:500; color:var(--muted); }
+  .field input[type=text], .field input[type=email], .field input[type=url], .field textarea, .field select { width:100%; border:1px solid var(--line); border-radius:8px; padding:9px 10px; background:#fff; outline:none; }
+  .field input:focus, .field textarea:focus, .field select:focus { border-color:#9d988e; }
+  .field textarea { min-height:90px; resize:vertical; line-height:1.5; }
+  .hint { font-size:12px; color:var(--muted); line-height:1.45; }
+  .warn { font-size:12.5px; color:var(--warn); background:var(--warn-bg); border-radius:8px; padding:8px 10px; line-height:1.45; }
+  .proj { border:1px solid var(--line); border-radius:12px; margin-bottom:10px; background:#fff; }
+  .proj-head { display:flex; align-items:center; gap:10px; padding:8px 10px; cursor:pointer; }
+  .proj-head img, .proj-head .ph { width:56px; height:42px; object-fit:cover; border-radius:6px; background:var(--line); flex:none; }
+  .proj-head b { flex:1; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .proj-head .badge { font-size:11px; color:var(--warn); }
+  .grip { cursor:grab; color:#aaa; font-size:16px; padding:0 2px; user-select:none; }
+  .proj.dragging { opacity:.4; }
+  .proj.over { box-shadow: 0 -3px 0 #1f1f1f; }
+  .proj-body { display:none; padding:6px 14px 14px; border-top:1px solid var(--line); }
+  .proj.open .proj-body { display:block; }
+  .iconbtn { border:0; background:none; cursor:pointer; color:var(--muted); font-size:15px; padding:4px 6px; border-radius:6px; }
+  .iconbtn:hover { background:var(--bg); color:var(--fg); }
+  .imgpick { display:flex; gap:10px; align-items:center; }
+  .imgpick img, .imgpick .ph { width:110px; height:80px; object-fit:cover; border-radius:8px; background:var(--line); border:1px solid var(--line); }
+  .thumbs { display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; }
+  .thumb { position:relative; aspect-ratio:4/3; border-radius:8px; overflow:hidden; background:var(--line); }
+  .thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+  .thumb .tools { position:absolute; inset:auto 0 0 0; display:flex; justify-content:space-between; background:rgb(0 0 0 / .55); opacity:0; transition:.15s; }
+  .thumb:hover .tools { opacity:1; }
+  .thumb .tools button { border:0; background:none; color:#fff; cursor:pointer; padding:3px 7px; font-size:13px; }
+  .add-thumb { aspect-ratio:4/3; border:1.5px dashed #cbc6bc; border-radius:8px; display:grid; place-items:center; cursor:pointer; color:var(--muted); background:none; font-size:12.5px; text-align:center; }
+  .add-thumb:hover, .drop-on { border-color:#1f1f1f; color:#1f1f1f; }
+  .row { display:flex; gap:10px; }
+  .row > * { flex:1; }
+  .preview { display:grid; grid-template-rows:auto 1fr; min-width:0; }
+  .pv-bar { display:flex; gap:8px; align-items:center; padding:8px 14px; color:var(--muted); font-size:12.5px; }
+  .pv-bar .sp { margin-left:auto; }
+  .frame-wrap { padding:0 14px 14px; min-height:0; display:grid; justify-items:center; }
+  iframe { width:100%; height:100%; border:1px solid var(--line); border-radius:10px; background:#000; transition: width .3s; }
+  .frame-wrap.mobile iframe { width:390px; }
+  .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#1f1f1f; color:#fff; padding:10px 16px; border-radius:10px; font-size:13.5px; box-shadow:0 8px 30px rgb(0 0 0 / .2); max-width:90vw; z-index:9; }
+  .help { background:var(--bg); border-radius:10px; padding:12px 14px; line-height:1.55; color:#3c3a36; margin-bottom:16px; font-size:13px; }
+  .help b { color:var(--fg); }
+  .swatch { display:flex; align-items:center; gap:8px; }
+  .swatch input[type=color] { width:44px; height:34px; border:1px solid var(--line); border-radius:8px; padding:2px; background:#fff; }
+  @media (max-width: 860px) { .main { grid-template-columns:1fr; } .preview { display:none; } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <h1>✎ Modifica il sito</h1>
+  <span class="status" id="status">Nessuna modifica</span>
+  <a class="btn" href="index.html" target="_blank">Apri il sito ↗</a>
+  <button class="btn" id="save">Salva modifiche</button>
+  <button class="btn primary" id="publish">Pubblica online ↑</button>
+</header>
+<dialog id="tokDlg" style="border:0;border-radius:14px;padding:22px;max-width:460px;font:14px/1.5 system-ui">
+  <form method="dialog" style="display:grid;gap:12px">
+    <b style="font-size:16px">Collega GitHub (solo la prima volta)</b>
+    <div>1. Apri <a href="https://github.com/settings/personal-access-tokens/new" target="_blank">GitHub → New fine-grained token</a>.<br>
+    2. Nome: "editor sito". Scadenza: quella che preferisci. <b>Repository access</b>: <i>Only select repositories</i> → <b>sito</b>.<br>
+    3. <b>Permissions</b> → aggiungi <b>Contents</b>: <i>Read and write</i>. Poi <b>Generate token</b>.<br>
+    4. Copia il codice e incollalo qui sotto. Resta salvato solo su questo computer.</div>
+    <input id="tokIn" type="password" placeholder="Incolla qui il codice" style="padding:10px;border:1px solid #ccc;border-radius:8px;font:inherit">
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" value="no">Annulla</button><button class="btn primary" value="ok">Collega e pubblica</button></div>
+  </form>
+</dialog>
+
+<div class="main">
+  <aside class="side">
+    <div class="tabs">
+      <button class="tab on" data-tab="progetti">Progetti</button>
+      <button class="tab" data-tab="generale">Home</button>
+      <button class="tab" data-tab="about">About</button>
+      <button class="tab" data-tab="contatti">Contatti</button>
+      <button class="tab" data-tab="aspetto">Aspetto</button>
+    </div>
+
+    <section class="pane on" data-pane="progetti">
+      <div class="help">Clicca un progetto per modificarlo. <b>Trascina ⠿</b> per cambiare l'ordine. Quando hai finito premi <b>Salva modifiche</b> in alto.</div>
+      <div id="projList"></div>
+      <button class="btn" id="addProj" style="width:100%;justify-content:center;margin-top:6px">+ Nuovo progetto</button>
+    </section>
+
+    <section class="pane" data-pane="generale">
+      <label class="field"><span>Logo (in alto a sinistra)</span><input type="text" data-k="generale.logo"></label>
+      <label class="field"><span>Nome</span><input type="text" data-k="generale.nome"></label>
+      <label class="field"><span>Sottotitolo</span><input type="text" data-k="generale.sottotitolo"></label>
+      <label class="field"><span>Frase sotto il nome (in corsivo)</span><input type="text" data-k="generale.frase"></label>
+      <label class="field"><span>Dove sei / disponibilità</span><input type="text" data-k="generale.luogo" placeholder="Based in Milan — available worldwide"></label>
+      <label class="field"><span>Link dello showreel (YouTube o Vimeo)</span><input type="text" data-k="generale.showreel" placeholder="https://vimeo.com/…">
+        <span class="hint">Se lo inserisci, in home compare il pulsante "Watch showreel". È la prima cosa che guarda un cliente: consigliatissimo (60–90 secondi).</span></label>
+      <label class="field"><span>Titolo nella scheda del browser / Google</span><input type="text" data-k="generale.titoloScheda"></label>
+      <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+      <label class="field"><span>Frase "Approach" (grande, a metà pagina)</span><textarea data-k="home.manifesto"></textarea></label>
+      <div class="field"><span>Cosa faccio (servizi)</span><div id="svcList"></div><button class="btn small" id="addSvc" style="justify-self:start">+ Aggiungi servizio</button></div>
+      <label class="field"><span>Ho lavorato con (un nome per riga: artisti, etichette, brand)</span><textarea id="collabs" placeholder="Nome artista&#10;Etichetta&#10;Brand"></textarea>
+        <span class="hint">Se la lasci vuota la sezione non compare.</span></label>
+      <label class="field"><span>Box finale — titolo</span><input type="text" data-k="home.ctaTitolo"></label>
+      <label class="field"><span>Box finale — testo</span><input type="text" data-k="home.ctaTesto"></label>
+      <div class="field"><span>Video di sfondo della home</span>
+        <div class="row" style="align-items:center"><input type="text" data-k="generale.videoCopertina" placeholder="video/hero.mp4">
+          <button class="btn small" style="flex:none" id="pickHeroVideo">Scegli video…</button></div>
+        <span class="hint">Un file .mp4 breve e leggero (meglio sotto i 20 MB, senza audio). Lascia vuoto per usare solo l'immagine.</span>
+      </div>
+      <div class="field"><span>Immagine di copertina (si vede mentre il video carica)</span><div data-img="generale.immagineCopertina"></div></div>
+    </section>
+
+    <section class="pane" data-pane="about">
+      <label class="field"><span>Titolo pagina</span><input type="text" data-k="about.titolo"></label>
+      <div class="field"><span>Tua foto (facoltativa)</span><div data-img="about.foto"></div></div>
+      <label class="field"><span>Testo</span><textarea data-k="about.testo" style="min-height:260px"></textarea>
+        <span class="hint">Lascia una riga vuota per iniziare un nuovo paragrafo.</span></label>
+    </section>
+
+    <section class="pane" data-pane="contatti">
+      <label class="field"><span>Titolo pagina</span><input type="text" data-k="contatti.titolo"></label>
+      <label class="field"><span>Frase introduttiva</span><input type="text" data-k="contatti.intro"></label>
+      <label class="field"><span>Email</span><input type="email" data-k="contatti.email"></label>
+      <label class="field"><span>Instagram (link completo)</span><input type="url" data-k="contatti.instagram" placeholder="https://instagram.com/…"></label>
+      <label class="field"><span>Vimeo (link completo)</span><input type="url" data-k="contatti.vimeo" placeholder="https://vimeo.com/…"></label>
+      <label class="field"><span>YouTube (link completo)</span><input type="url" data-k="contatti.youtube" placeholder="https://youtube.com/@…"></label>
+      <label class="field" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-k="contatti.mostraModulo"><span style="color:var(--fg)">Mostra il modulo per scrivermi</span></label>
+      <p class="hint">Se il sito è pubblicato su Netlify i messaggi arrivano nella tua dashboard Netlify (e per email). Altrimenti il modulo apre il programma di posta del visitatore.</p>
+    </section>
+
+    <section class="pane" data-pane="aspetto">
+      <div class="row">
+        <label class="field"><span>Colore sfondo</span><span class="swatch"><input type="color" data-k="aspetto.sfondo"><code data-show="aspetto.sfondo"></code></span></label>
+        <label class="field"><span>Colore testo</span><span class="swatch"><input type="color" data-k="aspetto.testo"><code data-show="aspetto.testo"></code></span></label>
+        <label class="field"><span>Colore accento</span><span class="swatch"><input type="color" data-k="aspetto.accento"><code data-show="aspetto.accento"></code></span></label>
+      </div>
+      <label class="field"><span>Carattere</span><select data-k="aspetto.font">
+        <option value="editoriale">Editoriale (Inter Tight + corsivo)</option>
+        <option value="grotesk">Moderno (Space Grotesk)</option>
+        <option value="serif">Elegante (Cormorant, serif)</option>
+        <option value="classico">Classico (Verdana, come il vecchio sito)</option>
+      </select></label>
+      <button class="btn small" id="resetLook">Ripristina colori originali</button>
+    </section>
+  </aside>
+
+  <section class="preview">
+    <div class="pv-bar">Anteprima dal vivo
+      <span class="sp"></span>
+      <button class="btn small" data-dev="desktop">Computer</button>
+      <button class="btn small" data-dev="mobile">Telefono</button>
+    </div>
+    <div class="frame-wrap" id="frameWrap"><iframe id="pv" src="index.html" title="Anteprima"></iframe></div>
+  </section>
+</div>
+
+<input type="file" id="filePick" accept="image/*" hidden>
+<input type="file" id="filePickMulti" accept="image/*" multiple hidden>
+<input type="file" id="videoPick" accept="video/mp4,video/webm" hidden>
+
+<script src="contenuti.js"></script>
+<script>
+(function () {
+  var data = JSON.parse(JSON.stringify(window.SITE));
+  data.home = data.home || {};
+  data.home.servizi = data.home.servizi || [];
+  data.home.collaborazioni = data.home.collaborazioni || [];
+  data.aspetto = data.aspetto || {};
+  if (!data.aspetto.accento) data.aspetto.accento = "#ff5a36";
+  var pending = {};      // percorso -> { file, url (data URL per anteprima) }
+  var dirHandle = null;
+  var dirty = false;
+  var openSlug = null;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var pv = $("#pv");
+
+  // ---------- utilità ----------
+  function get(path) { return path.split(".").reduce(function (o, k) { return o == null ? o : o[k]; }, data); }
+  function set(path, v) { var ks = path.split("."), o = data; ks.slice(0, -1).forEach(function (k) { o = o[k]; }); o[ks[ks.length - 1]] = v; }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function slugify(t) { return (t || "progetto").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "progetto"; }
+  function uniqueSlug(base, self) { var s = base, n = 2; while (data.progetti.some(function (p) { return p !== self && p.slug === s; })) s = base + "-" + n++; return s; }
+  function imgSrc(p) { return pending[p] ? pending[p].url : p; }
+  function toast(msg, ms) { var t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.appendChild(t); setTimeout(function () { t.remove(); }, ms || 3200); }
+  function isAdobe(u) { return /adobe\.io|myportfolio|behance/i.test(u || ""); }
+
+  function markDirty() {
+    dirty = true;
+    var s = $("#status"); s.textContent = "● Modifiche non salvate"; s.className = "status dirty";
+    sendPreview();
+  }
+
+  var pvTimer;
+  function sendPreview(vai) {
+    clearTimeout(pvTimer);
+    pvTimer = setTimeout(function () {
+      var imgs = {}; Object.keys(pending).forEach(function (k) { if (pending[k].url) imgs[k] = pending[k].url; });
+      pv.contentWindow.postMessage({ tipo: "anteprima", site: data, immagini: imgs, vai: vai }, "*");
+    }, vai ? 0 : 180);
+  }
+  pv.addEventListener("load", function () { sendPreview(); });
+
+  // ---------- file immagini ----------
+  function readAsDataURL(file) { return new Promise(function (res) { var r = new FileReader(); r.onload = function () { res(r.result); }; r.readAsDataURL(file); }); }
+  function knownPaths() {
+    var s = {}; data.progetti.forEach(function (p) { s[p.copertina] = 1; (p.foto || []).forEach(function (f) { s[f] = 1; }); });
+    s[data.generale.immagineCopertina] = 1; s[data.about.foto] = 1; Object.keys(pending).forEach(function (k) { s[k] = 1; }); return s;
+  }
+  function addFile(file, folder) {
+    folder = folder || "images";
+    var dot = file.name.lastIndexOf(".");
+    var base = slugify(dot > 0 ? file.name.slice(0, dot) : file.name), ext = dot > 0 ? file.name.slice(dot).toLowerCase() : "";
+    var known = knownPaths(), path = folder + "/" + base + ext, n = 2;
+    while (known[path]) path = folder + "/" + base + "-" + n++ + ext;
+    pending[path] = { file: file, url: null };
+    if (folder === "images") return readAsDataURL(file).then(function (u) { pending[path].url = u; return path; });
+    return Promise.resolve(path);
+  }
+  function pickFiles(multi) {
+    return new Promise(function (res) {
+      var inp = multi ? $("#filePickMulti") : $("#filePick");
+      inp.value = ""; inp.onchange = function () { res(Array.prototype.slice.call(inp.files)); }; inp.click();
+    });
+  }
+
+  // ---------- campi semplici ----------
+  function bindFields() {
+    $$("[data-k]").forEach(function (el) {
+      var k = el.dataset.k, v = get(k);
+      if (el.type === "checkbox") el.checked = !!v; else el.value = v == null ? "" : v;
+      var show = $('[data-show="' + k + '"]'); if (show) show.textContent = el.value;
+      el.addEventListener("input", function () {
+        var val = el.type === "checkbox" ? el.checked : (k === "aspetto.colonne" ? Number(el.value) : el.value);
+        set(k, val); if (show) show.textContent = el.value; markDirty();
+      });
+      el.addEventListener("change", function () { el.dispatchEvent(new Event("input")); });
+    });
+    $$("[data-img]").forEach(renderImgPick);
+  }
+  function renderImgPick(box) {
+    var k = box.dataset.img, v = get(k);
+    box.innerHTML = '<div class="imgpick">' + (v ? '<img src="' + esc(imgSrc(v)) + '">' : '<div class="ph"></div>') +
+      '<div style="display:grid;gap:6px"><button class="btn small" data-act="cambia">' + (v ? "Cambia immagine" : "Scegli immagine") + '</button>' +
+      (v ? '<button class="btn small danger" data-act="togli">Rimuovi</button>' : "") + "</div></div>";
+    box.onclick = function (e) {
+      var a = e.target.dataset.act; if (!a) return;
+      if (a === "togli") { set(k, ""); renderImgPick(box); markDirty(); }
+      if (a === "cambia") pickFiles(false).then(function (fs) { if (!fs[0]) return; addFile(fs[0]).then(function (p) { set(k, p); renderImgPick(box); markDirty(); }); });
+    };
+  }
+
+  // ---------- progetti ----------
+  function renderProjects() {
+    var list = $("#projList");
+    list.innerHTML = data.progetti.map(function (p, i) {
+      var adobe = isAdobe(p.video);
+      return '<div class="proj' + (p.slug === openSlug ? " open" : "") + '" draggable="true" data-i="' + i + '">' +
+        '<div class="proj-head" data-act="toggle"><span class="grip" title="Trascina per spostare">⠿</span>' +
+        (p.copertina ? '<img src="' + esc(imgSrc(p.copertina)) + '">' : '<span class="ph"></span>') +
+        "<b>" + esc(p.titolo || "Senza titolo") + "</b>" + (adobe ? '<span class="badge">⚠ video</span>' : "") +
+        '<button class="iconbtn" data-act="up" title="Sposta su">↑</button><button class="iconbtn" data-act="down" title="Sposta giù">↓</button></div>' +
+        '<div class="proj-body">' +
+        '<label class="field"><span>Titolo</span><input type="text" data-p="titolo" value="' + esc(p.titolo) + '"></label>' +
+        '<div class="row"><label class="field"><span>Anno</span><input type="text" data-p="anno" value="' + esc(p.anno) + '" placeholder="2025"></label>' +
+        '<label class="field"><span>Categoria</span><input type="text" data-p="categoria" value="' + esc(p.categoria) + '" placeholder="Videoclip, Corto…"></label></div>' +
+        '<label class="field"><span>Link del video (YouTube o Vimeo)</span><input type="text" data-p="video" value="' + esc(p.video) + '" placeholder="https://vimeo.com/… oppure https://youtu.be/…">' +
+        (adobe ? '<div class="warn">Questo video è ancora ospitato su Adobe e <b>smetterà di funzionare</b> quando chiudi l\'abbonamento. Caricalo su Vimeo o YouTube e incolla qui il nuovo link.</div>' : '<span class="hint">Incolla il link normale della pagina del video: al resto penso io.</span>') + "</label>" +
+        '<label class="field"><span>Descrizione / crediti (facoltativa)</span><textarea data-p="descrizione" placeholder="Regia: …&#10;DOP: …">' + esc(p.descrizione) + "</textarea></label>" +
+        '<div class="field"><span>Copertina (nella griglia della home)</span><div class="imgpick">' +
+        (p.copertina ? '<img src="' + esc(imgSrc(p.copertina)) + '">' : '<div class="ph"></div>') +
+        '<button class="btn small" data-act="cover">Cambia copertina</button></div></div>' +
+        '<div class="field"><span>Foto del progetto (' + (p.foto || []).length + ')</span><div class="thumbs">' +
+        (p.foto || []).map(function (f, j) {
+          return '<div class="thumb"><img src="' + esc(imgSrc(f)) + '"><div class="tools"><button data-act="fl" data-j="' + j + '" title="Sposta a sinistra">←</button>' +
+            '<button data-act="fdel" data-j="' + j + '" title="Rimuovi">✕</button><button data-act="fr" data-j="' + j + '" title="Sposta a destra">→</button></div></div>';
+        }).join("") +
+        '<button class="add-thumb" data-act="fadd">+ Aggiungi<br>foto</button></div><span class="hint">Puoi anche trascinare le foto qui sopra dal Finder.</span></div>' +
+        '<div class="row" style="margin-top:10px"><a class="btn small" href="index.html#/work/' + esc(p.slug) + '" target="_blank" style="flex:none">Vedi pagina ↗</a><span></span>' +
+        '<button class="btn small danger" data-act="del" style="flex:none">Elimina progetto</button></div>' +
+        "</div></div>";
+    }).join("");
+  }
+
+  $("#projList").addEventListener("click", function (e) {
+    var card = e.target.closest(".proj"); if (!card) return;
+    var i = +card.dataset.i, p = data.progetti[i], act = e.target.closest("[data-act]");
+    act = act && act.dataset.act;
+    if (!act) return;
+    if (act === "toggle" && e.target.closest(".proj-head") && !e.target.closest(".iconbtn")) {
+      openSlug = openSlug === p.slug ? null : p.slug; renderProjects();
+      if (openSlug) sendPreview("#/work/" + p.slug);
+    }
+    if (act === "up" || act === "down") {
+      e.stopPropagation(); var j = act === "up" ? i - 1 : i + 1; if (j < 0 || j >= data.progetti.length) return;
+      data.progetti.splice(j, 0, data.progetti.splice(i, 1)[0]); renderProjects(); markDirty();
+    }
+    if (act === "cover") pickFiles(false).then(function (fs) { if (!fs[0]) return; addFile(fs[0]).then(function (path) { p.copertina = path; renderProjects(); markDirty(); }); });
+    if (act === "fadd") pickFiles(true).then(function (fs) { addMany(p, fs); });
+    if (act === "fdel") { p.foto.splice(+e.target.dataset.j, 1); renderProjects(); markDirty(); }
+    if (act === "fl" || act === "fr") {
+      var a = +e.target.dataset.j, b = act === "fl" ? a - 1 : a + 1; if (b < 0 || b >= p.foto.length) return;
+      var t = p.foto[a]; p.foto[a] = p.foto[b]; p.foto[b] = t; renderProjects(); markDirty();
+    }
+    if (act === "del" && confirm('Eliminare il progetto "' + p.titolo + '"?\n(Le foto restano nella cartella images.)')) {
+      data.progetti.splice(i, 1); openSlug = null; renderProjects(); markDirty(); sendPreview("#/");
+    }
+  });
+  function addMany(p, files) {
+    files = files.filter(function (f) { return /^image\//.test(f.type); });
+    if (!files.length) return;
+    Promise.all(files.map(function (f) { return addFile(f); })).then(function (paths) {
+      p.foto = (p.foto || []).concat(paths); if (!p.copertina) p.copertina = paths[0]; renderProjects(); markDirty();
+    });
+  }
+  $("#projList").addEventListener("input", function (e) {
+    var k = e.target.dataset.p; if (!k) return;
+    var p = data.progetti[+e.target.closest(".proj").dataset.i];
+    p[k] = e.target.value;
+    if (k === "titolo") { $(".proj-head b", e.target.closest(".proj")).textContent = p.titolo || "Senza titolo"; }
+    if (k === "video") { var c = e.target.closest(".proj"); var had = !!$(".warn", c); if (had !== isAdobe(p.video)) { renderProjects(); $('[data-p="video"]', $$(".proj")[+c.dataset.i]).focus(); } }
+    markDirty();
+  });
+  // Lo slug (indirizzo della pagina) si aggiorna quando finisci di scrivere il titolo
+  $("#projList").addEventListener("change", function (e) {
+    if (e.target.dataset.p !== "titolo") return;
+    var p = data.progetti[+e.target.closest(".proj").dataset.i];
+    var ns = uniqueSlug(slugify(p.titolo), p);
+    if (ns !== p.slug) { if (openSlug === p.slug) openSlug = ns; p.slug = ns; markDirty(); sendPreview("#/work/" + ns); }
+  });
+
+  // trascina per riordinare + trascina foto dal Finder
+  var dragI = null;
+  $("#projList").addEventListener("dragstart", function (e) {
+    var c = e.target.closest && e.target.closest(".proj"); if (!c || e.target.tagName === "IMG") return;
+    dragI = +c.dataset.i; c.classList.add("dragging"); e.dataTransfer.effectAllowed = "move";
+  });
+  $("#projList").addEventListener("dragend", function () { dragI = null; $$(".proj").forEach(function (c) { c.classList.remove("dragging", "over"); }); });
+  $("#projList").addEventListener("dragover", function (e) {
+    var c = e.target.closest(".proj"); if (!c) return; e.preventDefault();
+    $$(".proj.over").forEach(function (x) { x.classList.remove("over"); });
+    if (dragI !== null) c.classList.add("over"); else { var t = $(".add-thumb", c); if (t) t.classList.add("drop-on"); }
+  });
+  $("#projList").addEventListener("drop", function (e) {
+    var c = e.target.closest(".proj"); if (!c) return; e.preventDefault();
+    var to = +c.dataset.i;
+    if (dragI !== null) {
+      if (to !== dragI) { data.progetti.splice(to, 0, data.progetti.splice(dragI, 1)[0]); renderProjects(); markDirty(); }
+    } else if (e.dataTransfer.files.length) {
+      addMany(data.progetti[to], Array.prototype.slice.call(e.dataTransfer.files));
+    }
+  });
+  window.addEventListener("dragover", function (e) { e.preventDefault(); });
+  window.addEventListener("drop", function (e) { e.preventDefault(); });
+
+  $("#addProj").onclick = function () {
+    var p = { slug: uniqueSlug("nuovo-progetto"), titolo: "Nuovo progetto", anno: "", categoria: "", descrizione: "", video: "", copertina: "", foto: [] };
+    data.progetti.unshift(p); openSlug = p.slug; renderProjects(); markDirty(); sendPreview("#/work/" + p.slug);
+    setTimeout(function () { var i = $('.proj.open [data-p="titolo"]'); i.focus(); i.select(); }, 30);
+  };
+
+  // ---------- home: video ----------
+  $("#pickHeroVideo").onclick = function () {
+    var inp = $("#videoPick"); inp.value = "";
+    inp.onchange = function () {
+      var f = inp.files[0]; if (!f) return;
+      if (f.size > 40e6) toast("Attenzione: il video pesa " + Math.round(f.size / 1e6) + " MB, il sito sarà lento. Meglio sotto i 20 MB.", 6000);
+      addFile(f, "video").then(function (path) {
+        set("generale.videoCopertina", path); $('[data-k="generale.videoCopertina"]').value = path; markDirty();
+        toast("Il nuovo video comparirà nell'anteprima dopo il salvataggio.");
+      });
+    };
+    inp.click();
+  };
+  $("#resetLook").onclick = function () {
+    data.aspetto = { sfondo: "#0b0b0a", testo: "#f1ede6", accento: "#ff5a36", font: "editoriale", colonne: 3 };
+    $$('[data-k^="aspetto."]').forEach(function (el) { el.value = get(el.dataset.k); var s = $('[data-show="' + el.dataset.k + '"]'); if (s) s.textContent = el.value; });
+    markDirty();
+  };
+
+  // ---------- tab, anteprima ----------
+  $$(".tab").forEach(function (t) {
+    t.onclick = function () {
+      $$(".tab").forEach(function (x) { x.classList.toggle("on", x === t); });
+      $$(".pane").forEach(function (p) { p.classList.toggle("on", p.dataset.pane === t.dataset.tab); });
+      sendPreview({ progetti: openSlug ? "#/work/" + openSlug : "#/", generale: "#/", about: "#/about", contatti: "#/contact", aspetto: "#/" }[t.dataset.tab]);
+    };
+  });
+  $$("[data-dev]").forEach(function (b) { b.onclick = function () { $("#frameWrap").classList.toggle("mobile", b.dataset.dev === "mobile"); }; });
+
+  // ---------- salvataggio ----------
+  function fileText() {
+    return "/*\n  CONTENUTI DEL SITO\n  Il modo più semplice per cambiare questo file è aprire \"MODIFICA-IL-SITO.html\".\n" +
+      "  Se preferisci, puoi anche modificarlo a mano con un editor di testo:\n  cambia solo il testo tra virgolette.\n*/\n" +
+      "window.SITE = " + JSON.stringify(data, null, 2) + ";\n";
+  }
+  function download(name, blob) { var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); }
+
+  async function writeFile(dir, path, content) {
+    var parts = path.split("/"), d = dir;
+    for (var i = 0; i < parts.length - 1; i++) d = await d.getDirectoryHandle(parts[i], { create: true });
+    var fh = await d.getFileHandle(parts[parts.length - 1], { create: true });
+    var w = await fh.createWritable(); await w.write(content); await w.close();
+  }
+
+  async function save() {
+    if (!window.showDirectoryPicker) {
+      download("contenuti.js", new Blob([fileText()], { type: "text/javascript" }));
+      Object.keys(pending).forEach(function (p) { download(p.split("/").pop(), pending[p].file); });
+      alert("Il tuo browser non può salvare direttamente nella cartella (funziona con Chrome o Edge).\n\nHo scaricato i file: sostituisci \"contenuti.js\" nella cartella del sito" +
+        (Object.keys(pending).length ? " e sposta le nuove foto nella cartella \"images\" (i video in \"video\")." : "."));
+      return;
+    }
+    try {
+      if (!dirHandle) {
+        toast("Seleziona la cartella del sito (quella che contiene questo file) e consenti la modifica.", 5000);
+        var d = await window.showDirectoryPicker({ id: "sito-sofia", mode: "readwrite" });
+        try { await d.getFileHandle("contenuti.js"); await d.getFileHandle("index.html"); await d.getFileHandle("MODIFICA-IL-SITO.html"); }
+        catch (_) { alert('Questa non è la cartella del sito.\n\nScegli la cartella "' + decodeURIComponent(location.pathname.split("/").slice(-2)[0]) + '": quella che contiene index.html e questo file MODIFICA-IL-SITO.html.'); return; }
+        dirHandle = d;
+      }
+      var paths = Object.keys(pending);
+      for (var i = 0; i < paths.length; i++) await writeFile(dirHandle, paths[i], pending[paths[i]].file);
+      await writeFile(dirHandle, "contenuti.js", fileText());
+      pending = {}; dirty = false;
+      var s = $("#status"); s.textContent = "✓ Salvato alle " + new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }); s.className = "status saved";
+      toast("Salvato! Per metterlo online trascina la cartella su Netlify (vedi LEGGIMI).", 4500);
+      pv.src = "index.html" + (openSlug ? "#/work/" + openSlug : "");
+      return true;
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+      console.error(err); alert("Salvataggio non riuscito: " + (err && err.message || err));
+    }
+  }
+  $("#save").onclick = save;
+
+  /* ---------- Pubblica online (GitHub Pages) ---------- */
+  var GH_REPO = "sofyvotino-cmd/sito", GH_BRANCH = "main", API = "https://api.github.com/repos/" + GH_REPO;
+  var EXTRA_FILES = { "CNAME": "www.sofiavotinotinygrade.com\n", ".nojekyll": "" };
+  function getToken() { try { return localStorage.getItem("githubToken") || ""; } catch (_) { return ""; } }
+  function askToken() {
+    return new Promise(function (res) {
+      var dlg = $("#tokDlg"); $("#tokIn").value = "";
+      dlg.onclose = function () { var t = $("#tokIn").value.trim(); res(dlg.returnValue === "ok" && t ? t : ""); };
+      dlg.showModal();
+    });
+  }
+  async function api(path, opt, token) {
+    opt = opt || {};
+    opt.headers = Object.assign({ Authorization: "Bearer " + token, Accept: "application/vnd.github+json" }, opt.body ? { "Content-Type": "application/json" } : {}, opt.headers || {});
+    if (opt.body && typeof opt.body !== "string") opt.body = JSON.stringify(opt.body);
+    var r = await fetch(API + path, opt);
+    if (r.status === 401) { try { localStorage.removeItem("githubToken"); } catch (_) {} throw new Error("Il codice GitHub non è valido o è scaduto. Riprova e incollane uno nuovo."); }
+    if (r.status === 403 || r.status === 404) throw new Error("GitHub non dà il permesso (" + r.status + "). Controlla che il codice abbia accesso al repository \"sito\" con Contents: Read and write.");
+    if (!r.ok) throw new Error("GitHub ha risposto " + r.status + ": " + (await r.text()).slice(0, 200));
+    return r.status === 204 ? null : r.json();
+  }
+  function toBase64(buf) {
+    var bytes = new Uint8Array(buf), s = "", CH = 0x8000;
+    for (var i = 0; i < bytes.length; i += CH) s += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+    return btoa(s);
+  }
+  async function gitSha(buf) { // stesso codice che usa Git per riconoscere un file già caricato
+    var head = new TextEncoder().encode("blob " + buf.byteLength + "\0"), all = new Uint8Array(head.length + buf.byteLength);
+    all.set(head); all.set(new Uint8Array(buf), head.length);
+    var h = await crypto.subtle.digest("SHA-1", all);
+    return Array.from(new Uint8Array(h)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+  }
+  async function listFiles(dir, prefix, out) {
+    for await (var entry of dir.values()) {
+      if (entry.name.charAt(0) === ".") continue;
+      var p = prefix + "/" + entry.name;
+      if (entry.kind === "directory") await listFiles(entry, p, out);
+      else out[p] = await entry.getFile();
+    }
+    return out;
+  }
+  var publishing = false;
+  async function publish() {
+    if (publishing) return;
+    if (!window.showDirectoryPicker) { alert("Per pubblicare da qui apri questo file con Google Chrome."); return; }
+    var ok = await save(); if (!ok) return;
+    var token = getToken();
+    if (!token) { token = await askToken(); if (!token) return; try { localStorage.setItem("githubToken", token); } catch (_) {} }
+    var btn = $("#publish"), s = $("#status"); publishing = true; btn.disabled = true;
+    try {
+      s.textContent = "Preparo i file…"; s.className = "status";
+      var files = await listFiles(dirHandle, "", {}), enc = new TextEncoder();
+      var local = {}; // percorso → contenuto
+      for (var p in files) local[p.slice(1)] = await files[p].arrayBuffer();
+      for (var x in EXTRA_FILES) local[x] = enc.encode(EXTRA_FILES[x]).buffer;
+      var ref = await api("/git/ref/heads/" + GH_BRANCH, {}, token);
+      var head = await api("/git/commits/" + ref.object.sha, {}, token);
+      var remote = {}, tr = await api("/git/trees/" + head.tree.sha + "?recursive=1", {}, token);
+      (tr.tree || []).forEach(function (t) { if (t.type === "blob") remote[t.path] = t.sha; });
+      var tree = [], paths = Object.keys(local), changed = [];
+      for (var i = 0; i < paths.length; i++) {
+        var sha = await gitSha(local[paths[i]]);
+        if (remote[paths[i]] !== sha) changed.push(paths[i]);
+        tree.push({ path: paths[i], mode: "100644", type: "blob", sha: sha });
+      }
+      var removed = Object.keys(remote).filter(function (r) { return !(r in local); });
+      if (!changed.length && !removed.length) { s.textContent = "✓ Già tutto online"; s.className = "status saved"; toast("Il sito online è già aggiornato."); return; }
+      for (var j = 0; j < changed.length; j++) {
+        s.textContent = "Carico " + (j + 1) + "/" + changed.length + "…";
+        await api("/git/blobs", { method: "POST", body: { content: toBase64(local[changed[j]]), encoding: "base64" } }, token);
+      }
+      s.textContent = "Pubblico…";
+      var newTree = await api("/git/trees", { method: "POST", body: { tree: tree } }, token);
+      var commit = await api("/git/commits", { method: "POST", body: { message: "Aggiornamento dal editor — " + new Date().toLocaleString("it-IT"), tree: newTree.sha, parents: [ref.object.sha] } }, token);
+      await api("/git/refs/heads/" + GH_BRANCH, { method: "PATCH", body: { sha: commit.sha } }, token);
+      s.textContent = "✓ Inviato alle " + new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }); s.className = "status saved";
+      toast("Inviato! Tra circa un minuto è online su www.sofiavotinotinygrade.com 🎉", 6000);
+    } catch (err) {
+      console.error(err); s.textContent = "Pubblicazione non riuscita"; alert("Pubblicazione non riuscita: " + (err && err.message || err));
+    } finally { publishing = false; btn.disabled = false; }
+  }
+  $("#publish").onclick = publish;
+  document.addEventListener("keydown", function (e) { if ((e.metaKey || e.ctrlKey) && e.key === "s") { e.preventDefault(); save(); } });
+  window.addEventListener("beforeunload", function (e) { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+  // ---------- servizi e collaborazioni ----------
+  function renderSvc() {
+    $("#svcList").innerHTML = data.home.servizi.map(function (v, i) {
+      return '<div class="proj" style="padding:10px 12px" data-s="' + i + '"><div class="row" style="align-items:center;margin-bottom:6px">' +
+        '<input type="text" data-sk="titolo" value="' + esc(v.titolo) + '" placeholder="Es. Music videos" style="border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-weight:500">' +
+        '<button class="iconbtn" data-sact="del" title="Rimuovi" style="flex:none">✕</button></div>' +
+        '<textarea data-sk="testo" placeholder="Una frase su cosa offri" style="width:100%;min-height:60px;border:1px solid var(--line);border-radius:8px;padding:8px 10px">' + esc(v.testo) + "</textarea></div>";
+    }).join("");
+  }
+  $("#svcList").addEventListener("input", function (e) {
+    var k = e.target.dataset.sk; if (!k) return;
+    data.home.servizi[+e.target.closest("[data-s]").dataset.s][k] = e.target.value; markDirty();
+  });
+  $("#svcList").addEventListener("click", function (e) {
+    if (e.target.dataset.sact !== "del") return;
+    data.home.servizi.splice(+e.target.closest("[data-s]").dataset.s, 1); renderSvc(); markDirty();
+  });
+  $("#addSvc").onclick = function () { data.home.servizi.push({ titolo: "", testo: "" }); renderSvc(); markDirty(); };
+  $("#collabs").value = data.home.collaborazioni.join("\n");
+  $("#collabs").addEventListener("input", function () {
+    data.home.collaborazioni = this.value.split("\n").map(function (s) { return s.trim(); }).filter(Boolean); markDirty();
+  });
+
+  bindFields();
+  renderSvc();
+  renderProjects();
+})();
+</script>
+</body>
+</html>

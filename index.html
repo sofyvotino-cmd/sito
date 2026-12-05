@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sofia Votino — Filmmaker &amp; Photographer</title>
+  <meta name="description" content="Sofia Votino — filmmaker & photographer based in Milan. Music videos, short films and photography.">
+  <meta property="og:title" content="Sofia Votino — Filmmaker & Photographer">
+  <meta property="og:description" content="Music videos, short films and photography. Based in Milan.">
+  <meta property="og:image" content="images/dopo-di-lei-cover.jpg">
+  <meta name="theme-color" content="#0b0b0a">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;600&family=Inter:wght@400;500&family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="top">
+    <a class="logo" href="#/" data-logo></a>
+    <button class="menu-btn" aria-label="Menu" aria-expanded="false">Menu</button>
+    <nav class="nav">
+      <a href="#/work" data-nav="work">Work</a>
+      <a href="#/about" data-nav="about">About</a>
+      <a href="#/contact" data-nav="contact" class="nav-cta">Work with me</a>
+    </nav>
+  </header>
+
+  <main id="app"></main>
+
+  <footer class="foot" data-footer></footer>
+
+  <!-- Modulo nascosto: serve a Netlify per riconoscere il form dei contatti -->
+  <form name="contatti" data-netlify="true" netlify-honeypot="bot-field" hidden>
+    <input name="nome"><input name="email"><input name="progetto"><textarea name="messaggio"></textarea><input name="bot-field">
+  </form>
+
+  <script src="contenuti.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
