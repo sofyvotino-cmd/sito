@@ -139,7 +139,7 @@ window.SITE = {
       "anno": "2025",
       "categoria": "Short Film",
       "descrizione": "",
-      "video": "https://www-ccv.adobe.io/v1/player/ccv/7-inuxWAg6z/embed?bgcolor=%23191919&lazyLoading=true&api_key=BehancePro2Viewhttps://www.youtube.com/watch?v=WiBDATqBdbU",
+      "video": "https://www.youtube.com/watch?v=WiBDATqBdbU",
       "copertina": "images/muffa-cover.jpg",
       "foto": []
     },
