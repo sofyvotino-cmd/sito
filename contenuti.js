@@ -48,7 +48,7 @@ window.SITE = {
       "categoria": "Short Film",
       "descrizione": "2026 CANNES INDIE SHORTS AWARDS OFFICIAL SELECTION",
       "video": "https://www.youtube.com/watch?v=Fc0vzKThe6c",
-      "copertina": "images/dopo-di-lei-cover.jpg",
+      "copertina": "images/screenshot-2026-12-06-alle-12-38-42.png",
       "foto": [
         "images/dopo-di-lei-1.jpg",
         "images/dopo-di-lei-2.jpg",
