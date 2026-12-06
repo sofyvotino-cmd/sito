@@ -219,10 +219,8 @@
         location.href = "mailto:" + S().contatti.email + "?subject=" + encodeURIComponent(data.get("progetto") + " — " + data.get("nome")) +
           "&body=" + encodeURIComponent(data.get("messaggio") + "\n\n" + data.get("nome") + " — " + data.get("email"));
       };
-      if (!/^https?:/.test(location.protocol)) return mailto();
-      fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(data).toString() })
-        .then(function (r) { if (!r.ok) throw 0; f.reset(); ok.hidden = false; ok.textContent = "Thank you! I'll get back to you soon."; })
-        .catch(mailto);
+      // Il sito è su GitHub Pages (niente server): il modulo apre l'email già compilata.
+      mailto();
     });
   }
 

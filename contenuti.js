@@ -111,6 +111,28 @@ window.SITE = {
       ]
     },
     {
+      "slug": "un-atto-di-amore-urbano",
+      "titolo": "UN ATTO DI AMORE URBANO",
+      "anno": "2025",
+      "categoria": "Documentary",
+      "descrizione": "",
+      "video": "https://www.youtube.com/watch?v=Q63wR4ty1yE&t=5s",
+      "copertina": "images/atto-di-amore-cover.jpg",
+      "foto": [
+        "images/atto-di-amore-1.jpg"
+      ]
+    },
+    {
+      "slug": "muffa",
+      "titolo": "MUFFA",
+      "anno": "2025",
+      "categoria": "Short Film",
+      "descrizione": "",
+      "video": "https://www.youtube.com/watch?v=WiBDATqBdbU",
+      "copertina": "images/muffa-cover.jpg",
+      "foto": []
+    },
+    {
       "slug": "life-of-the-party",
       "titolo": "Life of the party",
       "anno": "2025",
@@ -139,28 +161,6 @@ window.SITE = {
         "images/the-unscene-1.jpg",
         "images/the-unscene-2.jpg",
         "images/the-unscene-3.jpg"
-      ]
-    },
-    {
-      "slug": "muffa",
-      "titolo": "MUFFA",
-      "anno": "2025",
-      "categoria": "Short Film",
-      "descrizione": "",
-      "video": "https://www.youtube.com/watch?v=WiBDATqBdbU",
-      "copertina": "images/muffa-cover.jpg",
-      "foto": []
-    },
-    {
-      "slug": "un-atto-di-amore-urbano",
-      "titolo": "UN ATTO DI AMORE URBANO",
-      "anno": "2025",
-      "categoria": "Documentary",
-      "descrizione": "",
-      "video": "https://www.youtube.com/watch?v=Q63wR4ty1yE&t=5s",
-      "copertina": "images/atto-di-amore-cover.jpg",
-      "foto": [
-        "images/atto-di-amore-1.jpg"
       ]
     },
     {
