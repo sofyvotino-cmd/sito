@@ -33,9 +33,18 @@ window.SITE = {
       }
     ],
     "collaborazioni": [
-      "IED Milano",
-      "Winter Olympics 2026",
-      "GRAZIA Italia"
+      {
+        "nome": "IED Milano",
+        "logo": "images/logo-ied.svg"
+      },
+      {
+        "nome": "Winter Olympics 2026",
+        "logo": "images/logo-milano-cortina.svg"
+      },
+      {
+        "nome": "GRAZIA Italia",
+        "logo": "images/logo-grazia.svg"
+      }
     ],
     "ctaTitolo": "Let's make something felt.",
     "ctaTesto": "Have a song, a story or a campaign in mind? Tell me about it."
@@ -50,7 +59,6 @@ window.SITE = {
       "video": "https://www.youtube.com/watch?v=Fc0vzKThe6c",
       "copertina": "images/screenshot-2026-12-06-alle-12-38-42.png",
       "foto": [
-        "images/dopo-di-lei-1.jpg",
         "images/dopo-di-lei-2.jpg",
         "images/dopo-di-lei-3.jpg",
         "images/dopo-di-lei-4.jpg",

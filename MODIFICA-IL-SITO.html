@@ -121,8 +121,9 @@
       <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
       <label class="field"><span>Frase "Approach" (grande, a metà pagina)</span><textarea data-k="home.manifesto"></textarea></label>
       <div class="field"><span>Cosa faccio (servizi)</span><div id="svcList"></div><button class="btn small" id="addSvc" style="justify-self:start">+ Aggiungi servizio</button></div>
-      <label class="field"><span>Ho lavorato con (un nome per riga: artisti, etichette, brand)</span><textarea id="collabs" placeholder="Nome artista&#10;Etichetta&#10;Brand"></textarea>
-        <span class="hint">Se la lasci vuota la sezione non compare.</span></label>
+      <div class="field"><span>Ho lavorato con (aziende, artisti, brand)</span><div id="collabList"></div>
+        <button class="btn small" id="addCollab" style="justify-self:start">+ Aggiungi collaborazione</button>
+        <span class="hint">Per ognuna puoi caricare il logo (meglio PNG con sfondo trasparente o SVG): sul sito diventa bianco, così tutti i loghi stanno bene insieme. Senza logo compare il nome scritto. Se la lista è vuota la sezione non compare.</span></div>
       <label class="field"><span>Box finale — titolo</span><input type="text" data-k="home.ctaTitolo"></label>
       <label class="field"><span>Box finale — testo</span><input type="text" data-k="home.ctaTesto"></label>
       <div class="field"><span>Video di sfondo della home</span>
@@ -228,7 +229,8 @@
   function readAsDataURL(file) { return new Promise(function (res) { var r = new FileReader(); r.onload = function () { res(r.result); }; r.readAsDataURL(file); }); }
   function knownPaths() {
     var s = {}; data.progetti.forEach(function (p) { s[p.copertina] = 1; (p.foto || []).forEach(function (f) { s[f] = 1; }); });
-    s[data.generale.immagineCopertina] = 1; s[data.about.foto] = 1; Object.keys(pending).forEach(function (k) { s[k] = 1; }); return s;
+    s[data.generale.immagineCopertina] = 1; s[data.about.foto] = 1;
+    (data.home.collaborazioni || []).forEach(function (c) { if (c && c.logo) s[c.logo] = 1; }); Object.keys(pending).forEach(function (k) { s[k] = 1; }); return s;
   }
   function addFile(file, folder) {
     folder = folder || "images";
@@ -560,10 +562,34 @@
     data.home.servizi.splice(+e.target.closest("[data-s]").dataset.s, 1); renderSvc(); markDirty();
   });
   $("#addSvc").onclick = function () { data.home.servizi.push({ titolo: "", testo: "" }); renderSvc(); markDirty(); };
-  $("#collabs").value = data.home.collaborazioni.join("\n");
-  $("#collabs").addEventListener("input", function () {
-    data.home.collaborazioni = this.value.split("\n").map(function (s) { return s.trim(); }).filter(Boolean); markDirty();
+  data.home.collaborazioni = data.home.collaborazioni.map(function (c) { return typeof c === "string" ? { nome: c, logo: "" } : c; });
+  function renderCollabs() {
+    $("#collabList").innerHTML = data.home.collaborazioni.map(function (c, i) {
+      return '<div class="proj" style="padding:10px 12px" data-c="' + i + '"><div class="row" style="align-items:center;gap:10px">' +
+        '<div style="flex:none;width:96px;height:44px;border-radius:8px;background:#1a1a1a;display:grid;place-items:center;overflow:hidden">' +
+        (c.logo ? '<img src="' + esc(imgSrc(c.logo)) + '" style="max-width:84px;max-height:32px;filter:brightness(0) invert(1)">' : '<span style="color:#777;font-size:11px">nessun logo</span>') + "</div>" +
+        '<input type="text" data-ck="nome" value="' + esc(c.nome) + '" placeholder="Nome (es. GRAZIA Italia)" style="border:1px solid var(--line);border-radius:8px;padding:8px 10px">' +
+        '<button class="btn small" data-cact="logo" style="flex:none">' + (c.logo ? "Cambia logo" : "Carica logo") + "</button>" +
+        (c.logo ? '<button class="btn small" data-cact="nologo" style="flex:none" title="Usa il nome scritto">Togli logo</button>' : "") +
+        '<button class="iconbtn" data-cact="del" title="Rimuovi" style="flex:none">✕</button></div></div>';
+    }).join("");
+  }
+  $("#collabList").addEventListener("input", function (e) {
+    if (e.target.dataset.ck !== "nome") return;
+    data.home.collaborazioni[+e.target.closest("[data-c]").dataset.c].nome = e.target.value; markDirty();
   });
+  $("#collabList").addEventListener("click", function (e) {
+    var a = e.target.dataset.cact; if (!a) return;
+    var i = +e.target.closest("[data-c]").dataset.c, c = data.home.collaborazioni[i];
+    if (a === "del") { data.home.collaborazioni.splice(i, 1); renderCollabs(); markDirty(); }
+    if (a === "nologo") { c.logo = ""; renderCollabs(); markDirty(); }
+    if (a === "logo") pickFiles(false).then(function (fs) {
+      if (!fs.length) return;
+      return addFile(fs[0], "images").then(function (p) { c.logo = p; renderCollabs(); markDirty(); });
+    });
+  });
+  $("#addCollab").onclick = function () { data.home.collaborazioni.push({ nome: "", logo: "" }); renderCollabs(); markDirty(); };
+  renderCollabs();
 
   bindFields();
   renderSvc();

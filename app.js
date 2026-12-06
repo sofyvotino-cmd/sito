@@ -123,7 +123,10 @@
     if (h.servizi.length) out += '<section class="section"><header class="sec-head reveal"><span class="sec-num">02</span><h2>What I <em>do</em></h2><span class="sec-count"></span></header>' +
       '<div class="services">' + h.servizi.map(function (v, i) { return '<div class="svc reveal"><span class="svc-n">(' + pad(i + 1) + ")</span><h3>" + esc(v.titolo) + "</h3><p>" + esc(v.testo) + "</p></div>"; }).join("") + "</div></section>";
     if (h.collaborazioni.length) out += '<section class="section"><header class="sec-head reveal"><span class="sec-num">03</span><h2>Worked <em>with</em></h2><span class="sec-count"></span></header>' +
-      '<div class="collabs reveal">' + h.collaborazioni.map(function (n) { return "<span>" + esc(n) + "</span>"; }).join("") + "</div></section>";
+      '<div class="collabs reveal' + (h.collaborazioni.some(function (c) { return c && c.logo; }) ? " has-logos" : "") + '">' + h.collaborazioni.map(function (c) {
+        if (typeof c === "string") c = { nome: c };
+        return c.logo ? '<span class="logo-item" title="' + esc(c.nome) + '"><img src="' + esc(src(c.logo)) + '" alt="' + esc(c.nome) + '" loading="lazy"></span>' : "<span>" + esc(c.nome) + "</span>";
+      }).join("") + "</div></section>";
     return out + cta();
   }
 
