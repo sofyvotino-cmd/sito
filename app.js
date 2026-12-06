@@ -112,7 +112,10 @@
       '<div class="hero-inner"><p class="eyebrow rise">' + esc(g.sottotitolo) + (g.luogo ? " · " + esc(g.luogo) : "") + "</p>" +
       '<h1 class="hero-name rise d1">' + fancyName(g.nome) + "</h1>" +
       '<div class="hero-bottom rise d2">' + (g.frase ? '<p class="hero-claim">' + esc(g.frase) + "</p>" : "<span></span>") +
-      '<div class="hero-cta">' + (g.showreel ? '<button class="btn" data-reel><span class="dot"></span>Watch showreel</button>' : '<a class="btn" href="#/work" data-scroll="lavori"><span class="dot"></span>See the work</a>') +
+      '<div class="hero-cta">' + (!g.showreel ? '<a class="btn" href="#/work" data-scroll="lavori"><span class="dot"></span>See the work</a>'
+        : /(?:youtu\.be\/|[?&]v=|embed\/|shorts\/)[\w-]{11}|vimeo\.com\/(?:video\/)?\d+|\.(mp4|webm|mov)(\?|$)/i.test(g.showreel)
+          ? '<button class="btn" data-reel><span class="dot"></span>Watch showreel</button>'
+          : '<a class="btn" href="' + esc(g.showreel) + '" target="_blank" rel="noopener"><span class="dot"></span>' + (/youtube\.com|youtu\.be/i.test(g.showreel) ? "YouTube channel" : /vimeo\.com/i.test(g.showreel) ? "Vimeo channel" : "Watch my work") + ' ↗</a>') +
       '<a class="btn ghost" href="#/contact">Work with me</a></div></div></div>' +
       '<a class="scroll-cue" href="#/work" data-scroll="lavori">Scroll</a></section>' +
       (titles ? '<div class="marquee" aria-hidden="true"><div class="track">' + titles + titles + "</div></div>" : "") +
