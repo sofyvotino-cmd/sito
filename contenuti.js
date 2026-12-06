@@ -136,7 +136,7 @@ window.SITE = {
       "slug": "life-of-the-party",
       "titolo": "Life of the party",
       "anno": "2025",
-      "categoria": "Reels",
+      "categoria": "Fashion Film",
       "descrizione": "",
       "video": "https://www.youtube.com/watch?v=XIAQe3a2820",
       "copertina": "images/life-of-the-party-cover.jpg",
