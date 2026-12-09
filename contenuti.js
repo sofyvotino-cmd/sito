@@ -92,9 +92,9 @@ window.SITE = {
       "categoria": "ADV",
       "descrizione": "Regia: Lorenzo mangini\n1AD: Sofia Votino\nGaffer: Giorgio Razk\nVoice Over: Lorenzo Riva\nMontaggio e Color: Lorenzo Mangini",
       "video": "https://vimeo.com/1211761020",
-      "copertina": "images/screenshot-2026-12-09-alle-14-33-16.png",
+      "copertina": "images/experience-fitness-cover.jpg",
       "foto": [
-        "images/screenshot-2026-12-09-alle-14-33-16.png"
+        "images/experience-fitness-cover.jpg"
       ]
     },
     {
